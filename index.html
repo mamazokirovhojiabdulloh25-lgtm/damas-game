@@ -1,278 +1,389 @@
 <!DOCTYPE html>
 <html lang="uz">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Damas Simulator & Garaj</title>
-<style>
-body {
-margin: 0;
-background-color: #1a1a1a;
-color: #ffffff;
-font-family: 'Segoe UI', Roboto, sans-serif;
-text-align: center;
-}
-#game-container {
-max-width: 420px;
-margin: 0 auto;
-padding: 15px;
-background: #262626;
-min-height: 100vh;
-box-sizing: border-box;
-box-shadow: 0 0 20px rgba(0,0,0,0.5);
-}
-.header {
-background: #111;
-padding: 15px;
-border-radius: 12px;
-margin-bottom: 20px;
-border: 1px solid #333;
-}
-.balance {
-font-size: 26px;
-color: #ffcc00;
-font-weight: bold;
-text-shadow: 0 2px 4px rgba(0,0,0,0.5);
-}
-#road {
-width: 100%;
-height: 180px;
-background: #3a3a3a;
-border-top: 6px dashed #fff;
-border-bottom: 6px dashed #fff;
-position: relative;
-overflow: hidden;
-margin-bottom: 20px;
-border-radius: 12px;
-display: flex;
-align-items: center;
-justify-content: center;
-}
-.car-display {
-width: 120px;
-height: 70px;
-background: #ffffff;
-color: #000;
-border-radius: 8px;
-display: flex;
-flex-direction: column;
-justify-content: space-between;
-align-items: center;
-padding: 8px;
-box-sizing: border-box;
-font-weight: bold;
-box-shadow: 0 4px 10px rgba(0,0,0,0.3);
-border: 2px solid #ccc;
-transition: transform 0.1s, background-color 0.3s;
-}
-.car-name-label {
-font-size: 14px;
-letter-spacing: 1px;
-}
-.car-plate {
-background: #fff;
-border: 1.5px solid #000;
-padding: 2px 6px;
-font-size: 10px;
-font-family: monospace;
-border-radius: 3px;
-color: #000;
-min-width: 70px;
-text-align: center;
-}
-.btn {
-background: linear-gradient(135deg, #28a745, #218838);
-color: white;
-border: none;
-padding: 15px;
-font-size: 20px;
-font-weight: bold;
-border-radius: 10px;
-cursor: pointer;
-width: 100%;
-margin-bottom: 20px;
-box-shadow: 0 4px 15px rgba(40, 167, 69, 0.4);
-transform: scale(1);
-transition: 0.1s;
-}
-.btn:active {
-transform: scale(0.98);
-}
-.section {
-background: #333;
-padding: 15px;
-border-radius: 12px;
-margin-top: 15px;
-text-align: left;
-border: 1px solid #444;
-}
-.section h3 {
-margin-top: 0;
-border-bottom: 2px solid #444;
-padding-bottom: 8px;
-font-size: 18px;
-display: flex;
-align-items: center;
-gap: 8px;
-}
-.item-row {
-display: flex;
-justify-content: space-between;
-align-items: center;
-padding: 10px 0;
-border-bottom: 1px solid #444;
-}
-.item-row:last-child {
-border-bottom: none;
-}
-.item-info {
-display: flex;
-flex-direction: column;
-}
-.item-title {
-font-weight: bold;
-font-size: 15px;
-}
-.item-price {
-color: #ffcc00;
-font-size: 13px;
-margin-top: 2px;
-}
-.buy-btn {
-background: linear-gradient(135deg, #007bff, #0069d9);
-color: white;
-border: none;
-padding: 8px 14px;
-border-radius: 6px;
-font-weight: bold;
-cursor: pointer;
-}
-.garage-item {
-padding: 6px 0;
-font-size: 15px;
-color: #ccc;
-}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Damas Traffic Simulator</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+        body { background: #111; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; overflow: hidden; color: white; }
+        #game-container { position: relative; width: 100vw; height: 100vh; display: flex; justify-content: center; align-items: center; }
+        canvas { background: #000; width: 100%; height: 100%; max-width: 480px; max-height: 854px; box-shadow: 0 0 20px rgba(0,0,0,0.8); }
+        
+        /* UI Elementlari */
+        .hud { position: absolute; top: 20px; left: 50%; transform: translateX(-50%); width: 90%; max-width: 440px; display: flex; justify-content: space-between; font-size: 18px; font-weight: bold; text-shadow: 2px 2px 4px #000; pointer-events: none; }
+        .hud-item { background: rgba(0,0,0,0.6); padding: 8px 15px; border-radius: 20px; border: 1px solid #444; }
+        
+        /* Menu */
+        #menu { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 10; max-width: 480px; left: 50%; transform: translateX(-50%); text-align: center; padding: 20px; }
+        h1 { font-size: 32px; color: #f39c12; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 2px; }
+        p { font-size: 14px; color: #bbb; margin-bottom: 30px; }
+        .btn { background: #27ae60; color: white; border: none; padding: 15px 40px; font-size: 20px; font-weight: bold; border-radius: 30px; cursor: pointer; transition: 0.2s; box-shadow: 0 5px 15px rgba(39,174,96,0.4); margin: 5px; width: 80%; }
+        .btn:active { transform: scale(0.95); }
+        .btn-loc { background: #2980b9; box-shadow: 0 5px 15px rgba(41,128,185,0.4); }
+
+        /* Mobil boshqaruv tugmalari */
+        #controls { position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%); width: 90%; max-width: 440px; display: flex; justify-content: space-between; pointer-events: none; }
+        .steering-zone { width: 120px; height: 120px; background: rgba(255,255,255,0.1); border-radius: 50%; display: flex; justify-content: center; align-items: center; border: 3px dashed rgba(255,255,255,0.3); pointer-events: auto; position: relative; }
+        #wheel { width: 90px; height: 90px; background: #333; border-radius: 50%; border: 8px solid #555; box-shadow: inset 0 0 10px #000; transition: transform 0.1s; position: absolute; }
+        #wheel::before { content: ''; position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 10px; height: 25px; background: #e74c3c; border-radius: 5px; }
+        .pedal-zone { display: flex; flex-direction: column; gap: 10px; pointer-events: auto; }
+        .pedal { width: 70px; height: 100px; background: #444; border-radius: 10px; border: 4px solid #666; display: flex; justify-content: center; align-items: center; font-weight: bold; font-size: 14px; box-shadow: 0 5px 0 #222; }
+        .pedal:active { transform: translateY(3px); box-shadow: 0 2px 0 #222; background: #555; }
+        .pedal.gas { background: #27ae60; border-color: #2ecc71; }
+        .pedal.gas:active { background: #2ecc71; }
+    </style>
 </head>
 <body>
 
 <div id="game-container">
-<div class="header">
-<h2 style="margin:0 0 8px 0;">Damas Simulator 🇺🇿</h2>
-<div class="balance">Balans: <span id="money">0</span> soʻm</div>
-</div>
+    <div class="hud">
+        <div class="hud-item" id="speed-ui">Tezlik: 0 km/s</div>
+        <div class="hud-item" id="score-ui">Masofa: 0 m</div>
+    </div>
 
-<div id="road">
-<div id="active-car" class="car-display">
-<div class="car-name-label" id="car-label">DAMAS</div>
-<div class="car-plate" id="current-plate">Raqam yoʻq</div>
-</div>
-</div>
+    <div id="menu">
+        <h1 id="menu-title">Damas Traffic Racing</h1>
+        <p>Reklamabop daxshatli o'zbekcha simulyator</p>
+        <button class="btn" onclick="startGame('tashkent')">🚀 Toshkent Traffic (Oson)</button>
+        <button class="btn btn-loc" onclick="startGame('qamchiq')">⛰️ Qamchiq Davoni (Tog')</button>
+    </div>
 
-<button class="btn" onclick="driveCar()">Gazni bos! (+50 soʻm)</button>
+    <canvas id="gameCanvas"></canvas>
 
-<div class="section">
-<h3>🚗 Mening garajim</h3>
-<div id="my-garage">
-<div class="garage-item">• Oq Damas (Hozir haydamoqdasiz)</div>
-</div>
-</div>
-
-<div class="section">
-<h3>🎫 Chiroyli nomerlar bozori</h3>
-<div class="item-row">
-<div class="item-info">
-<div class="item-title">01 | O 777 AA</div>
-<div class="item-price">Narxi: 500 soʻm</div>
-</div>
-<button class="buy-btn" onclick="buyPlate('01 | O 777 AA', 500)">Sotib olish</button>
-</div>
-<div class="item-row">
-<div class="item-info">
-<div class="item-title">40 | X 001 XA</div>
-<div class="item-price">Narxi: 1000 soʻm</div>
-</div>
-<button class="buy-btn" onclick="buyPlate('40 | X 001 XA', 1000)">Sotib olish</button>
-</div>
-<div class="item-row">
-<div class="item-info">
-<div class="item-title">01 | VIP 777</div>
-<div class="item-price">Narxi: 3000 soʻm</div>
-</div>
-<button class="buy-btn" onclick="buyPlate('01 | VIP 777', 3000)">Sotib olish</button>
-</div>
-</div>
-
-<div class="section">
-<h3>🛒 Avtosalon</h3>
-<div class="item-row">
-<div class="item-info">
-<div class="item-title">Damas (Mokko rang)</div>
-<div class="item-price">Narxi: 1500 soʻm</div>
-</div>
-<button class="buy-btn" onclick="buyCar('Mokko Damas', 1500, '#4a3b32', '#fff')">Sotib olish</button>
-</div>
-<div class="item-row">
-<div class="item-info">
-<div class="item-title">Jentra (Qora)</div>
-<div class="item-price">Narxi: 5000 soʻm</div>
-</div>
-<button class="buy-btn" onclick="buyCar('Qora Jentra', 5000, '#111111', '#fff')">Sotib olish</button>
-</div>
-</div>
+    <div id="controls">
+        <div class="steering-zone" id="steering-pad">
+            <div id="wheel"></div>
+        </div>
+        <div class="pedal-zone">
+            <div class="pedal gas" id="gas-btn">GAZ</div>
+            <div class="pedal" id="brake-btn">TORMOZ</div>
+        </div>
+    </div>
 </div>
 
 <script>
-let money = 0;
-let currentPlate = 'Raqam yoʻq';
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    
+    // Canvas o'lchamlarini moslash
+    function resizeCanvas() {
+        canvas.width = Math.min(window.innerWidth, 480);
+        canvas.height = Math.min(window.innerHeight, 854);
+    }
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
 
-const moneyText = document.getElementById('money');
-const carVisual = document.getElementById('active-car');
-const carLabel = document.getElementById('car-label');
-const plateVisual = document.getElementById('current-plate');
-const garageList = document.getElementById('my-garage');
+    // O'yin sozlamalari va o'zgaruvchilari
+    let gameActive = false;
+    let currentMode = 'tashkent';
+    let speed = 0;
+    let maxSpeed = 160;
+    let score = 0;
+    let playerX = 0; // -1 dan 1 gacha (yo'l koordinatasi)
+    let carWidth = 60;
+    let carHeight = 110;
+    
+    let roadLines = [];
+    let trafficCars = [];
+    let environmentObjects = [];
+    let curveAngle = 0;
+    let currentCurve = 0;
+    let targetCurve = 0;
+    let curveTimer = 0;
 
-function driveCar() {
-money += 50;
-moneyText.innerText = money;
+    // Tugmalar va boshqaruv holati
+    let input = { left: false, right: false, gas: false, brake: false };
 
-carVisual.style.transform = "scale(1.08) translateY(-5px)";
-setTimeout(() => {
-carVisual.style.transform = "scale(1) translateY(0px)";
-}, 800);
-}
+    // Brauzer klaviaturasi
+    window.addEventListener('keydown', e => {
+        if(e.key === 'ArrowLeft' || e.key === 'a') input.left = true;
+        if(e.key === 'ArrowRight' || e.key === 'd') input.right = true;
+        if(e.key === 'ArrowUp' || e.key === 'w') input.gas = true;
+        if(e.key === 'ArrowDown' || e.key === 's') input.brake = true;
+    });
+    window.addEventListener('keyup', e => {
+        if(e.key === 'ArrowLeft' || e.key === 'a') input.left = false;
+        if(e.key === 'ArrowRight' || e.key === 'd') input.right = false;
+        if(e.key === 'ArrowUp' || e.key === 'w') input.gas = false;
+        if(e.key === 'ArrowDown' || e.key === 's') input.brake = false;
+    });
 
-function buyPlate(plateNumber, price) {
-if (money >= price) {
-money -= price;
-moneyText.innerText = money;
-currentPlate = plateNumber;
-plateVisual.innerText = currentPlate;
-alert("Tabriklaymiz! " + plateNumber + " raqami mashinaga taqildi!");
-} else {
-alert("Aka, raqamga pulingiz yetmadi! Gazni koʻproq bosing.");
-}
-}
+    // Sensorli boshqaruv elementlari ulanishi
+    const gasBtn = document.getElementById('gas-btn');
+    const brakeBtn = document.getElementById('brake-btn');
+    const steeringPad = document.getElementById('steering-pad');
+    const wheel = document.getElementById('wheel');
 
-function buyCar(carName, price, colorCode, textColor) {
-if (money >= price) {
-money -= price;
-moneyText.innerText = money;
+    gasBtn.addEventListener('touchstart', (e) => { e.preventDefault(); input.gas = true; });
+    gasBtn.addEventListener('touchend', () => input.gas = false);
+    brakeBtn.addEventListener('touchstart', (e) => { e.preventDefault(); input.brake = true; });
+    brakeBtn.addEventListener('touchend', () => input.brake = false);
 
-carVisual.style.backgroundColor = colorCode;
-carVisual.style.color = textColor;
-carLabel.innerText = carName.toUpperCase();
+    // Rulni aylantirish simulyatsiyasi (Sensorli)
+    steeringPad.addEventListener('touchmove', (e) => {
+        e.preventDefault();
+        let touch = e.touches[0];
+        let rect = steeringPad.getBoundingClientRect();
+        let centerX = rect.left + rect.width / 2;
+        let deltaX = touch.clientX - centerX;
+        
+        let percent = deltaX / (rect.width / 2); // -1 dan 1 gacha
+        percent = Math.max(-1, Math.min(1, percent));
+        
+        wheel.style.transform = `rotate(${percent * 90}deg)`;
+        
+        if (percent < -0.2) { input.left = true; input.right = false; }
+        else if (percent > 0.2) { input.right = true; input.left = false; }
+        else { input.left = false; input.right = false; }
+    });
 
-const newCarNode = document.createElement('div');
-newCarNode.className = 'garage-item';
-newCarNode.innerText = "• " + carName + " (Sotib olindi va haydalmoqda)";
-garageList.appendChild(newCarNode);
+    steeringPad.addEventListener('touchend', () => {
+        wheel.style.transform = 'rotate(0deg)';
+        input.left = false;
+        input.right = false;
+    });
 
-alert("Yangi mashina muborak! " + carName + " garajingizga joylandi.");
-} else {
-alert("Mashinaga pulingiz yetmadi. Qarzga berilmaydi 😅");
-}
-}
+    // Loyihani boshlash
+    function startGame(mode) {
+        currentMode = mode;
+        document.getElementById('menu').style.display = 'none';
+        gameActive = true;
+        speed = 10;
+        score = 0;
+        playerX = 0;
+        trafficCars = [];
+        environmentObjects = [];
+        
+        // Atrof-muhit ob'ektlarini generatsiya qilish
+        for(let i=0; i<10; i++) {
+            generateEnvObject(i * (canvas.height / 5));
+        }
+    }
+
+    function gameOver() {
+        gameActive = false;
+        document.getElementById('menu-title').innerText = "To'qnashuv bo'ldi! 💥";
+        document.getElementById('menu').style.display = 'flex';
+        document.querySelector('.btn').innerText = "Qaytadan urinish";
+    }
+
+    function generateEnvObject(forcedY = 0) {
+        let isLeft = Math.random() > 0.5;
+        environmentObjects.push({
+            x: isLeft ? -1.8 : 1.8,
+            y: forcedY ? forcedY : 0,
+            type: currentMode === 'qamchiq' ? 'mountain' : 'building',
+            color: currentMode === 'qamchiq' ? '#7e8c8d' : '#34495e',
+            size: Math.random() * 40 + 40
+        });
+    }
+
+    function spawnTraffic() {
+        if(Math.random() < 0.02 && trafficCars.length < 4) {
+            let lanes = [-0.6, -0.2, 0.2, 0.6];
+            let randomLane = lanes[Math.floor(Math.random() * lanes.length)];
+            
+            // Bir xil qatorda bir-biriga minashib ketmasligi uchun tekshirish
+            if(!trafficCars.some(c => c.lane === randomLane && c.y < 200)) {
+                let colors = ['#e74c3c', '#f1c40f', '#3498db', '#ffffff'];
+                trafficCars.push({
+                    lane: randomLane,
+                    x: randomLane,
+                    y: -100,
+                    speed: Math.random() * 3 + 2,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    width: 50,
+                    height: 95
+                });
+            }
+        }
+    }
+
+    // Har bir kadr yangilanishi (Game Loop)
+    function update() {
+        if (!gameActive) return;
+
+        // Tezlikni boshqarish
+        if (input.gas) {
+            speed += 0.5;
+            if (speed > maxSpeed) speed = maxSpeed;
+        } else if (input.brake) {
+            speed -= 1.5;
+            if (speed < 0) speed = 0;
+        } else {
+            speed -= 0.2; // Inersiya sekinlashuvi
+            if (speed < 0) speed = 0;
+        }
+
+        score += Math.floor(speed / 10);
+
+        // Damasning burilishi (O'yinchi harakati)
+        if (input.left) playerX -= 0.02 * (speed / 50 + 0.5);
+        if (input.right) playerX += 0.02 * (speed / 50 + 0.5);
+
+        // Yo'ldan chiqib ketish cheklovi
+        if (playerX < -1.2 || playerX > 1.2) {
+            speed *= 0.95; // Gruntda tezlik kamayadi
+            if(playerX < -1.5 || playerX > 1.5) gameOver();
+        }
+
+        // Burilishlar mexanikasi (Tog' rejimi uchun qiyinlashtirilgan)
+        curveTimer++;
+        if(curveTimer > 150) {
+            curveTimer = 0;
+            targetCurve = currentMode === 'qamchiq' ? (Math.random() * 4 - 2) : (Math.random() * 1 - 0.5);
+        }
+        currentCurve += (targetCurve - currentCurve) * 0.02;
+        playerX -= currentCurve * (speed / maxSpeed) * 0.005; // Sentrobej kuch effekti
+
+        // Traffic mashinalarini yangilash
+        spawnTraffic();
+        trafficCars.forEach((car, index) => {
+            car.y += (speed / 15) - car.speed;
+            
+            // Ekrondan chiqib ketgan mashinalarni o'chirish
+            if (car.y > canvas.height + 100) {
+                trafficCars.splice(index, 1);
+            }
+
+            // To'qnashuv deteksiyasi (Collision)
+            let playerCanvasX = canvas.width / 2 + (playerX * canvas.width * 0.3) - carWidth / 2;
+            let playerCanvasY = canvas.height - 180;
+            let carCanvasX = canvas.width / 2 + (car.x * canvas.width * 0.3 * (car.y / canvas.height)) - car.width / 2;
+            
+            // Oddiy 2D to'qnashuv hisobi
+            if (car.y > playerCanvasY - car.height && car.y < playerCanvasY + carHeight) {
+                if (Math.abs(playerCanvasX - carCanvasX) < (carWidth/2 + car.width/2) - 10) {
+                    gameOver();
+                }
+            }
+        });
+
+        // UI yangilash
+        document.getElementById('speed-ui').innerText = `Tezlik: ${Math.floor(speed)} km/s`;
+        document.getElementById('score-ui').innerText = `Masofa: ${score} m`;
+    }
+
+    // Grafikani chizish (Render)
+    function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        let w = canvas.width;
+        let h = canvas.height;
+
+        // 1. Osmon va Atrof-muhit foni
+        ctx.fillStyle = currentMode === 'qamchiq' ? '#2c3e50' : '#111122';
+        ctx.fillRect(0, 0, w, h * 0.4);
+
+        // Ufq chizig'i (Horizon)
+        let horizonY = h * 0.4;
+
+        // 2. Er / Grunt qismi
+        ctx.fillStyle = currentMode === 'qamchiq' ? '#16a085' : '#2c3e50';
+        ctx.fillRect(0, horizonY, w, h * 0.6);
+
+        // 3. 3D istiqbolli yo'lni chizish (Perspective Road)
+        ctx.fillStyle = '#333333'; // Asfalt rangi
+        ctx.beginPath();
+        ctx.moveTo(w * 0.45, horizonY);
+        ctx.lineTo(w * 0.55, horizonY);
+        ctx.lineTo(w * 0.95, h);
+        ctx.lineTo(w * 0.05, h);
+        ctx.closePath();
+        ctx.fill();
+
+        // Yo'l chetidagi xavfsizlik chiziqlari (Qizil-oq barerlar)
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(w * 0.05, h); ctx.lineTo(w * 0.45, horizonY);
+        ctx.moveTo(w * 0.95, h); ctx.lineTo(w * 0.55, horizonY);
+        ctx.stroke();
+
+        // Markaziy chiziqlar (Harakatlanuvchi effekt)
+        ctx.strokeStyle = '#f1c40f';
+        ctx.lineWidth = 3;
+        ctx.setLineDash([30, 50]);
+        ctx.lineDashOffset = -(score * 1.5) % 80;
+        ctx.beginPath();
+        ctx.moveTo(w * 0.5, h);
+        ctx.lineTo(w * 0.5 + currentCurve * 30, horizonY);
+        ctx.stroke();
+        ctx.setLineDash([]); // Reset dash
+
+        // 4. Atrof muhit ob'ektlarini chizish (Daraxtlar/Binolar)
+        // Soddalashtirilgan geometrik shakllar ko'rinishida daxshatli tez ishlaydi
+        ctx.fillStyle = currentMode === 'qamchiq' ? '#7f8c8d' : '#2c3e50';
+        if(Math.random() < 0.05) generateEnvObject();
+        
+        environmentObjects.forEach((obj, index) => {
+            obj.y += speed * 0.1;
+            if(obj.y > h) environmentObjects.splice(index, 1);
+
+            let scale = obj.y / h;
+            let objX = w/2 + (obj.x * w * 0.4 * scale);
+            let size = obj.size * scale;
+
+            if(obj.type === 'mountain') {
+                ctx.fillStyle = '#95a5a6';
+                ctx.beginPath();
+                ctx.moveTo(objX, obj.y);
+                ctx.lineTo(objX - size, obj.y + size*1.5);
+                ctx.lineTo(objX + size, obj.y + size*1.5);
+                ctx.fill();
+            } else {
+                ctx.fillStyle = '#34495e';
+                ctx.fillRect(objX - size/2, obj.y, size, size * 2);
+            }
+        });
+
+        // 5. Traffic dushman mashinalarini chizish
+        trafficCars.forEach(car => {
+            let scale = Math.max(0.2, car.y / h);
+            let carX = w / 2 + (car.x * w * 0.3 * (car.y / h)) - (car.width * scale) / 2;
+            
+            // Mashina tanasi
+            ctx.fillStyle = car.color;
+            ctx.fillRect(carX, car.y, car.width * scale, car.height * scale);
+            
+            // Oynalari va chiroqlari
+            ctx.fillStyle = '#333';
+            ctx.fillRect(carX + 4, car.y + 10, (car.width*scale)-8, 15*scale);
+            ctx.fillStyle = '#f1c40f'; // Fara chiroqlari
+            ctx.fillRect(carX, car.y + (car.height*scale) - 5, 8, 5);
+            ctx.fillRect(carX + (car.width*scale) - 8, car.y + (car.height*scale) - 5, 8, 5);
+        });
+
+        // 6. O'yinchi mashinasi (Bizning daxshatli Oq/Mokko Damas)
+        let playerCanvasX = w / 2 + (playerX * w * 0.3) - carWidth / 2;
+        let playerCanvasY = h - 180;
+
+        // Damas Korpus (Asosiy tana)
+        ctx.fillStyle = '#ffffff'; // Oq damas variant
+        ctx.fillRect(playerCanvasX, playerCanvasY, carWidth, carHeight);
+        
+        // Damas qora bamperlari va chiziqlari
+        ctx.fillStyle = '#222222';
+        ctx.fillRect(playerCanvasX, playerCanvasY + carHeight - 15, carWidth, 15); // Bamper
+        ctx.fillRect(playerCanvasX + 5, playerCanvasY + 25, carWidth - 10, 20);    // Old oyna
+        ctx.fillRect(playerCanvasX + 5, playerCanvasY + 60, carWidth - 10, 15);    // Yon oyna chizig'i
+
+        // Farlar va Nomer o'rni
+        ctx.fillStyle = '#f39c12';
+        ctx.fillRect(playerCanvasX + 5, playerCanvasY + 5, 10, 8); // Chap fara
+        ctx.fillRect(playerCanvasX + carWidth - 15, playerCanvasY + 5, 10, 8); // O'ng fara
+        ctx.fillStyle = '#f1f2f6';
+        ctx.fillRect(playerCanvasX + carWidth/2 - 12, playerCanvasY + 4, 24, 8); // Davlat raqami (Nomer)
+    }
+
+    // Asosiy siklni boshqarish tizimi
+    function loop() {
+        update();
+        draw();
+        requestAnimationFrame(loop);
+    }
+    loop();
 </script>
 
 </body>

@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Damas Simulator & Garaj</title>
+<style>
+body {
+margin: 0;
+background-color: #1a1a1a;
+color: #ffffff;
+font-family: 'Segoe UI', Roboto, sans-serif;
+text-align: center;
+}
+#game-container {
+max-width: 420px;
+margin: 0 auto;
+padding: 15px;
+background: #262626;
+min-height: 100vh;
+box-sizing: border-box;
+box-shadow: 0 0 20px rgba(0,0,0,0.5);
+}
+.header {
+background: #111;
+padding: 15px;
+border-radius: 12px;
+margin-bottom: 20px;
+border: 1px solid #333;
+}
+.balance {
+font-size: 26px;
+color: #ffcc00;
+font-weight: bold;
+text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+}
+#road {
+width: 100%;
+height: 180px;
+background: #3a3a3a;
+border-top: 6px dashed #fff;
+border-bottom: 6px dashed #fff;
+position: relative;
+overflow: hidden;
+margin-bottom: 20px;
+border-radius: 12px;
+display: flex;
+align-items: center;
+justify-content: center;
+}
+.car-display {
+width: 120px;
+height: 70px;
+background: #ffffff;
+color: #000;
+border-radius: 8px;
+display: flex;
+flex-direction: column;
+justify-content: space-between;
+align-items: center;
+padding: 8px;
+box-sizing: border-box;
+font-weight: bold;
+box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+border: 2px solid #ccc;
+transition: transform 0.1s, background-color 0.3s;
+}
+.car-name-label {
+font-size: 14px;
+letter-spacing: 1px;
+}
+.car-plate {
+background: #fff;
+border: 1.5px solid #000;
+padding: 2px 6px;
+font-size: 10px;
+font-family: monospace;
+border-radius: 3px;
+color: #000;
+min-width: 70px;
+text-align: center;
+}
+.btn {
+background: linear-gradient(135deg, #28a745, #218838);
+color: white;
+border: none;
+padding: 15px;
+font-size: 20px;
+font-weight: bold;
+border-radius: 10px;
+cursor: pointer;
+width: 100%;
+margin-bottom: 20px;
+box-shadow: 0 4px 15px rgba(40, 167, 69, 0.4);
+transform: scale(1);
+transition: 0.1s;
+}
+.btn:active {
+transform: scale(0.98);
+}
+.section {
+background: #333;
+padding: 15px;
+border-radius: 12px;
+margin-top: 15px;
+text-align: left;
+border: 1px solid #444;
+}
+.section h3 {
+margin-top: 0;
+border-bottom: 2px solid #444;
+padding-bottom: 8px;
+font-size: 18px;
+display: flex;
+align-items: center;
+gap: 8px;
+}
+.item-row {
+display: flex;
+justify-content: space-between;
+align-items: center;
+padding: 10px 0;
+border-bottom: 1px solid #444;
+}
+.item-row:last-child {
+border-bottom: none;
+}
+.item-info {
+display: flex;
+flex-direction: column;
+}
+.item-title {
+font-weight: bold;
+font-size: 15px;
+}
+.item-price {
+color: #ffcc00;
+font-size: 13px;
+margin-top: 2px;
+}
+.buy-btn {
+background: linear-gradient(135deg, #007bff, #0069d9);
+color: white;
+border: none;
+padding: 8px 14px;
+border-radius: 6px;
+font-weight: bold;
+cursor: pointer;
+}
+.garage-item {
+padding: 6px 0;
+font-size: 15px;
+color: #ccc;
+}
+</style>
+</head>
+<body>
+
+<div id="game-container">
+<div class="header">
+<h2 style="margin:0 0 8px 0;">Damas Simulator 🇺🇿</h2>
+<div class="balance">Balans: <span id="money">0</span> soʻm</div>
+</div>
+
+<div id="road">
+<div id="active-car" class="car-display">
+<div class="car-name-label" id="car-label">DAMAS</div>
+<div class="car-plate" id="current-plate">Raqam yoʻq</div>
+</div>
+</div>
+
+<button class="btn" onclick="driveCar()">Gazni bos! (+50 soʻm)</button>
+
+<div class="section">
+<h3>🚗 Mening garajim</h3>
+<div id="my-garage">
+<div class="garage-item">• Oq Damas (Hozir haydamoqdasiz)</div>
+</div>
+</div>
+
+<div class="section">
+<h3>🎫 Chiroyli nomerlar bozori</h3>
+<div class="item-row">
+<div class="item-info">
+<div class="item-title">01 | O 777 AA</div>
+<div class="item-price">Narxi: 500 soʻm</div>
+</div>
+<button class="buy-btn" onclick="buyPlate('01 | O 777 AA', 500)">Sotib olish</button>
+</div>
+<div class="item-row">
+<div class="item-info">
+<div class="item-title">40 | X 001 XA</div>
+<div class="item-price">Narxi: 1000 soʻm</div>
+</div>
+<button class="buy-btn" onclick="buyPlate('40 | X 001 XA', 1000)">Sotib olish</button>
+</div>
+<div class="item-row">
+<div class="item-info">
+<div class="item-title">01 | VIP 777</div>
+<div class="item-price">Narxi: 3000 soʻm</div>
+</div>
+<button class="buy-btn" onclick="buyPlate('01 | VIP 777', 3000)">Sotib olish</button>
+</div>
+</div>
+
+<div class="section">
+<h3>🛒 Avtosalon</h3>
+<div class="item-row">
+<div class="item-info">
+<div class="item-title">Damas (Mokko rang)</div>
+<div class="item-price">Narxi: 1500 soʻm</div>
+</div>
+<button class="buy-btn" onclick="buyCar('Mokko Damas', 1500, '#4a3b32', '#fff')">Sotib olish</button>
+</div>
+<div class="item-row">
+<div class="item-info">
+<div class="item-title">Jentra (Qora)</div>
+<div class="item-price">Narxi: 5000 soʻm</div>
+</div>
+<button class="buy-btn" onclick="buyCar('Qora Jentra', 5000, '#111111', '#fff')">Sotib olish</button>
+</div>
+</div>
+</div>
+
+<script>
+let money = 0;
+let currentPlate = 'Raqam yoʻq';
+
+const moneyText = document.getElementById('money');
+const carVisual = document.getElementById('active-car');
+const carLabel = document.getElementById('car-label');
+const plateVisual = document.getElementById('current-plate');
+const garageList = document.getElementById('my-garage');
+
+function driveCar() {
+money += 50;
+moneyText.innerText = money;
+
+carVisual.style.transform = "scale(1.08) translateY(-5px)";
+setTimeout(() => {
+carVisual.style.transform = "scale(1) translateY(0px)";
+}, 800);
+}
+
+function buyPlate(plateNumber, price) {
+if (money >= price) {
+money -= price;
+moneyText.innerText = money;
+currentPlate = plateNumber;
+plateVisual.innerText = currentPlate;
+alert("Tabriklaymiz! " + plateNumber + " raqami mashinaga taqildi!");
+} else {
+alert("Aka, raqamga pulingiz yetmadi! Gazni koʻproq bosing.");
+}
+}
+
+function buyCar(carName, price, colorCode, textColor) {
+if (money >= price) {
+money -= price;
+moneyText.innerText = money;
+
+carVisual.style.backgroundColor = colorCode;
+carVisual.style.color = textColor;
+carLabel.innerText = carName.toUpperCase();
+
+const newCarNode = document.createElement('div');
+newCarNode.className = 'garage-item';
+newCarNode.innerText = "• " + carName + " (Sotib olindi va haydalmoqda)";
+garageList.appendChild(newCarNode);
+
+alert("Yangi mashina muborak! " + carName + " garajingizga joylandi.");
+} else {
+alert("Mashinaga pulingiz yetmadi. Qarzga berilmaydi 😅");
+}
+}
+</script>
+
+</body>
+</html>
